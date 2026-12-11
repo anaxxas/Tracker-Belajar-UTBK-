@@ -1,0 +1,8 @@
+{
+  "name": "UTBK Study Tracker",
+  "short_name": "UTBK Tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5e6ff",
+  "theme_color": "#ec4899"
+}
