@@ -1,4 +1,4 @@
-const utbk-tracker-v4 = "utbk-tracker-v1";
+const CACHE NAME = "utbk-tracker-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
