@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UTBK All-in-One Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ec4899" />
+  <style>
+    :root {
+      --bg1: #f5e6ff;
+      --bg2: #ffe4f1;
+      --card: rgba(255, 255, 255, 0.82);
+      --text: #1f1635;
+      --muted: #6b5e85;
+      --accent: #ec4899;
+      --accent2: #8b5cf6;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      padding-bottom: 88px;
+    }
+    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(80, 40, 120, 0.08);
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box {
+      background: rgba(255,255,255,0.88);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.05rem; font-weight: 800; color: var(--accent); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); }
+    h2, h3, h4 { margin: 0 0 10px; }
+    .subtes-list, .seg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid #e2d5f5;
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff;
+      border-color: transparent;
+    }
+    .timer-display {
+      font-size: 2.4rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 10px 0;
+      letter-spacing: 2px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #ede9fe;
+      color: #4c1d95;
+      margin-top: 8px;
+    }
+    .btn-small {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #ddd6fe;
+      margin-bottom: 10px;
+      background: #fff;
+      color: var(--text);
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 4px;
+      border-top: 1px solid rgba(0,0,0,0.07);
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      font-weight: 700; font-size: 0.75rem; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .flashcard {
+      text-align: center;
+      padding: 22px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff, #fdf2f8);
+      margin-bottom: 12px;
+    }
+    .chat-box {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px;
+      background: rgba(255,255,255,0.55);
+      border-radius: 14px;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff;
+      align-self: flex-end;
+      max-width: 85%;
+    }
+    .msg.ai {
+      background: #fff;
+      color: var(--text);
+      align-self: flex-start;
+      max-width: 92%;
+      border: 1px solid #ede9fe;
+    }
+    .item-card {
+      background: rgba(255,255,255,0.9);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .done-text { text-decoration: line-through; opacity: 0.6; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #fce7f3;
+      color: #be185d;
+    }
+    .muted { color: var(--muted); font-size: 0.83rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- INSIGHTS -->
+    <section id="page-insights" class="page active">
+      <div class="card">
+        <div class="muted" id="today-label"></div>
+        <h2>UTBK Study Tracker</h2>
+        <div class="grid-3">
+          <div class="stat-box">
+            <div class="stat-val" id="countdown-days">-</div>
+            <div class="stat-lbl">Countdown</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="streak-days">0 hari</div>
+            <div class="stat-lbl">Streak</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="total-hours">0j 0m</div>
+            <div class="stat-lbl">Total Belajar</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Target Hari Ini</h3>
+        <div id="home-targets" class="muted">Belum ada target hari ini.</div>
+      </div>
+
+      <div class="card">
+        <h3>Proporsi Waktu per Subtes</h3>
+        <div id="subtes-summary" class="muted">Belum ada catatan waktu belajar.</div>
+      </div>
+
+      <div class="card">
+        <h3>Pengaturan Target UTBK & Backup</h3>
+        <label class="muted">Tanggal UTBK</label>
+        <input type="date" id="utbk-date" value="2027-05-01" />
+        <label class="muted">Target Skor</label>
+        <input type="number" id="target-score" value="720" />
+        <button class="btn" onclick="saveSettings()">Simpan Target</button>
+        <button class="btn btn-secondary" onclick="exportData()">Export JSON (Backup)</button>
+      </div>
+    </section>
+
+    <!-- TIMER -->
+    <section id="page-timer" class="page">
+      <div class="card">
+        <h3>Timer Belajar (Ala YPT)</h3>
+        <div class="subtes-list" id="subtes-chips"></div>
+        <div class="timer-display" id="timer-display">00:00:00</div>
+        <button class="btn" id="btn-toggle-timer" onclick="toggleTimer()">Mulai Belajar</button>
+        <button class="btn btn-secondary" onclick="resetAndSaveTimer()">Simpan & Reset</button>
+      </div>
+
+      <div class="card">
+        <h3>Catat Manual (Menit)</h3>
+        <div class="row">
+          <input type="number" id="manual-minutes" placeholder="Contoh: 45" min="1" />
+          <button class="btn btn-small" onclick="addManualTime()">+ Catat</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCORES -->
+    <section id="page-scores" class="page">
+      <div class="card">
+        <h3>Input Skor Tryout</h3>
+        <input type="text" id="to-name" placeholder="Nama TO (misal: TO 01)" />
+        <input type="number" id="to-score" placeholder="Skor rata-rata (misal: 650)" />
+        <button class="btn" onclick="addTryout()">Simpan Tryout</button>
+      </div>
+
+      <div class="card">
+        <h3>Riwayat & Evaluasi Tryout</h3>
+        <div id="to-eval" class="muted">Belum ada data tryout.</div>
+        <ul id="to-list" style="padding-left:18px;"></ul>
+      </div>
+    </section>
+
+    <!-- FLASHCARD -->
+    <section id="page-flash" class="page">
+      <div class="card">
+        <h3>Flashcard Kosakata (Ala Anki)</h3>
+        <div class="flashcard">
+          <div class="muted" id="fc-progress">Kartu 1</div>
+          <h2 id="fc-front" style="margin-top:8px;">Sector</h2>
+          <p id="fc-back" class="muted" style="display:none;"></p>
+        </div>
+        <button class="btn" onclick="toggleAnswer()">Tampilkan Jawaban</button>
+        <div class="row" style="margin-top:8px;">
+          <button class="chip" style="flex:1" onclick="rateCard(1)">Sulit (1h)</button>
+          <button class="chip" style="flex:1" onclick="rateCard(3)">Baik (3h)</button>
+          <button class="chip" style="flex:1" onclick="rateCard(7)">Mudah (7h)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI TUTOR -->
+    <section id="page-ai" class="page">
+      <div class="card">
+        <h3>AI Tutor SNBT</h3>
+        <div class="subtes-list" id="ai-topic-chips"></div>
+        <label class="row" style="margin-bottom:10px; cursor:pointer;">
+          <input type="checkbox" id="tutor-mode" checked style="width:auto; margin:0;" />
+          <span class="muted"><b>Mode Tutor</b> (dituntun langkah demi langkah, bukan langsung kasih jawaban)</span>
+        </label>
+
+        <div class="chat-box" id="chat-box">
+          <div class="msg ai">Halo! Tanyakan soal, konsep, atau minta dijelaskan ulang materi SNBT. Pilih topik di atas lalu ketik pertanyaanmu.</div>
+        </div>
+
+        <textarea id="ai-input" rows="2" placeholder="Tulis pertanyaan atau soal SNBT..."></textarea>
+        <button class="btn" onclick="sendToAI()">Kirim ke AI Tutor</button>
+      </div>
+
+      <div class="card">
+        <h4>Pengaturan API AI (OpenRouter / Groq)</h4>
+        <div class="muted" style="margin-bottom:8px;">
+          Memerlukan koneksi internet. API key disimpan lokal di browser HP kamu.
+        </div>
+        <select id="ai-provider">
+          <option value="groq">Groq (OpenAI-compatible)</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+        <input type="password" id="ai-key" placeholder="Tempel API Key (gsk_... atau sk-or-...)" />
+        <input type="text" id="ai-model" placeholder="Model ID (contoh: llama-3.3-70b-versatile)" />
+        <button class="btn btn-secondary" onclick="saveAIConfig()">Simpan Pengaturan AI</button>
+      </div>
+    </section>
+
+    <!-- SCHEDULE -->
+    <section id="page-schedule" class="page">
+      <div class="card">
+        <h3>Jadwal Belajar & Target Harian</h3>
+        <div class="seg-tabs">
+          <button class="chip active" id="tab-sched-study" onclick="switchSchedTab('study', this)">Jadwal Belajar</button>
+          <button class="chip" id="tab-sched-target" onclick="switchSchedTab('target', this)">Target Harian</button>
+          <button class="chip" id="tab-sched-tryout" onclick="switchSchedTab('tryout', this)">Jadwal Tryout</button>
+        </div>
+
+        <!-- Sub-tab 1: Jadwal Belajar -->
+        <div id="sched-view-study">
+          <div class="row">
+            <input type="time" id="sess-time" value="19:00" />
+            <select id="sess-subtes"></select>
+          </div>
+          <input type="text" id="sess-title" placeholder="Nama sesi (misal: Latihan Penalaran Umum)" />
+          <button class="btn" onclick="addStudySession()">+ Tambah Sesi Belajar</button>
+          <div id="study-session-list" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Sub-tab 2: Target Harian -->
+        <div id="sched-view-target" style="display:none;">
+          <input type="text" id="target-text" placeholder="Ketik target sendiri, misal: Latihan 20 soal PK" />
+          <div class="row">
+            <select id="target-subtes"></select>
+            <select id="target-repeat">
+              <option value="Sekali">Sekali</option>
+              <option value="Setiap hari">Setiap hari</option>
+            </select>
+          </div>
+          <button class="btn" onclick="addDailyTarget()">+ Tambah Target Harian</button>
+          <div id="daily-target-list" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Sub-tab 3: Jadwal Tryout -->
+        <div id="sched-view-tryout" style="display:none;">
+          <input type="text" id="sched-to-name" placeholder="Nama Tryout (misal: TO Akbar / Pintarly)" />
+          <input type="date" id="sched-to-date" />
+          <button class="btn" onclick="addUpcomingTryout()">+ Tambah Jadwal Tryout</button>
+          <div id="upcoming-to-list" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchPage('insights', this)">Insights</button>
+    <button class="nav-btn" onclick="switchPage('timer', this)">Timer</button>
+    <button class="nav-btn" onclick="switchPage('scores', this)">Scores</button>
+    <button class="nav-btn" onclick="switchPage('flash', this)">Flash</button>
+    <button class="nav-btn" onclick="switchPage('ai', this)">AI Tutor</button>
+    <button class="nav-btn" onclick="switchPage('schedule', this)">Schedule</button>
+  </nav>
+
+  <script>
+    const SUBTES = ["PU", "PPU", "PBM", "LBI", "LBE", "PK", "PM"];
+    const AI_TOPICS = ["Silogisme", "Peluang", "Kalimat Efektif", "Reading LBE", "Himpunan"];
+    const defaultCards = [
+      { front: "Sector", back: "Sektor / bidang", interval: 1 },
+      { front: "Mitigate", back: "Mengurangi / meringankan dampak", interval: 1 },
+      { front: "Substantial", back: "Besar / signifikan / cukup banyak", interval: 1 },
+      { front: "Ambiguous", back: "Bermakna ganda / kurang jelas", interval: 1 }
+    ];
+
+    let state = JSON.parse(localStorage.getItem("utbk_tracker_v2")) || {
+      utbkDate: "2027-05-01",
+      targetScore: 720,
+      selectedSubtes: "PU",
+      selectedAITopic: "Silogisme",
+      secondsBySubtes: { PU:0, PPU:0, PBM:0, LBI:0, LBE:0, PK:0, PM:0 },
+      studyDates: [],
+      tryouts: [],
+      cards: defaultCards,
+      cardIndex: 0,
+      aiConfig: { provider: "groq", apiKey: "", model: "llama-3.3-70b-versatile" },
+      sessions: [{ time: "19:00", subtes: "PM", title: "Latihan Soal & Pembahasan", done: false }],
+      targets: [{ text: "Latihan 20 soal", subtes: "PK", repeat: "Setiap hari", done: false }],
+      upcomingTryouts: []
+    };
+
+    let timerInterval = null;
+    let elapsedSec = 0;
+
+    function saveState() {
+      localStorage.setItem("utbk_tracker_v2", JSON.stringify(state));
+      renderAll();
+    }
+
+    function switchPage(page, btn) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + page).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function switchSchedTab(tab, btn) {
+      ["study", "target", "tryout"].forEach(t => {
+        document.getElementById("sched-view-" + t).style.display = t === tab ? "block" : "none";
+      });
+      document.querySelectorAll("#page-schedule .seg-tabs .chip").forEach(c => c.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function renderChipsAndSelects() {
+      const wrap = document.getElementById("subtes-chips");
+      wrap.innerHTML = "";
+      SUBTES.forEach(s => {
+        const b = document.createElement("button");
+        b.className = "chip" + (state.selectedSubtes === s ? " active" : "");
+        b.textContent = s;
+        b.onclick = () => { state.selectedSubtes = s; saveState(); };
+        wrap.appendChild(b);
+      });
+
+      const aiWrap = document.getElementById("ai-topic-chips");
+      aiWrap.innerHTML = "";
+      AI_TOPICS.forEach(t => {
+        const b = document.createElement("button");
+        b.className = "chip" + (state.selectedAITopic === t ? " active" : "");
+        b.textContent = t;
+        b.onclick = () => { state.selectedAITopic = t; saveState(); };
+        aiWrap.appendChild(b);
+      });
+
+      ["sess-subtes", "target-subtes"].forEach(id => {
+        const sel = document.getElementById(id);
+        const cur = sel.value;
+        sel.innerHTML = SUBTES.map(s => `<option value="${s}">${s}</option>`).join("");
+        if (cur) sel.value = cur;
+      });
+    }
+
+    function formatHMS(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("btn-toggle-timer");
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = "Lanjutkan Belajar";
+      } else {
+        btn.textContent = "Jeda";
+        timerInterval = setInterval(() => {
+          elapsedSec++;
+          document.getElementById("timer-display").textContent = formatHMS(elapsedSec);
+        }, 1000);
+      }
+    }
+
+    function recordStudySeconds(subtes, sec) {
+      if (sec <= 0) return;
+      state.secondsBySubtes[subtes] = (state.secondsBySubtes[subtes] || 0) + sec;
+      const today = new Date().toISOString().slice(0, 10);
+      if (!state.studyDates.includes(today)) state.studyDates.push(today);
+      saveState();
+    }
+
+    function resetAndSaveTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      recordStudySeconds(state.selectedSubtes, elapsedSec);
+      elapsedSec = 0;
+      document.getElementById("timer-display").textContent = "00:00:00";
+      document.getElementById("btn-toggle-timer").textContent = "Mulai Belajar";
+    }
+
+    function addManualTime() {
+      const mins = parseInt(document.getElementById("manual-minutes").value, 10);
+      if (!mins || mins <= 0) return;
+      recordStudySeconds(state.selectedSubtes, mins * 60);
+      document.getElementById("manual-minutes").value = "";
+    }
+
+    function addTryout() {
+      const name = document.getElementById("to-name").value.trim() || ("TO " + (state.tryouts.length + 1));
+      const score = parseFloat(document.getElementById("to-score").value);
+      if (isNaN(score)) return;
+      state.tryouts.push({ name, score, date: new Date().toLocaleDateString("id-ID") });
+      document.getElementById("to-name").value = "";
+      document.getElementById("to-score").value = "";
+      saveState();
+    }
+
+    function toggleAnswer() {
+      const el = document.getElementById("fc-back");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    }
+
+    function rateCard(days) {
+      const card = state.cards[state.cardIndex];
+      card.interval = days;
+      state.cardIndex = (state.cardIndex + 1) % state.cards.length;
+      document.getElementById("fc-back").style.display = "none";
+      saveState();
+    }
+
+    function appendChat(role, text) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function saveAIConfig() {
+      state.aiConfig = {
+        provider: document.getElementById("ai-provider").value,
+        apiKey: document.getElementById("ai-key").value.trim(),
+        model: document.getElementById("ai-model").value.trim() || "llama-3.3-70b-versatile"
+      };
+      saveState();
+      alert("Pengaturan AI disimpan.");
+    }
+
+    async function sendToAI() {
+      const input = document.getElementById("ai-input");
+      const promptText = input.value.trim();
+      if (!promptText) return;
+
+      if (!navigator.onLine) {
+        appendChat("ai", "Kamu sedang offline. AI Tutor membutuhkan koneksi internet, sedangkan Timer, Flashcard, Skor, dan Schedule tetap bisa dipakai offline.");
+        return;
+      }
+
+      const { provider, apiKey, model } = state.aiConfig;
+      if (!apiKey) {
+        appendChat("ai", "Masukkan API Key Groq atau OpenRouter dulu di bagian 'Pengaturan API AI' di bawah.");
+        return;
+      }
+
+      const tutorMode = document.getElementById("tutor-mode").checked;
+      appendChat("user", `[${state.selectedAITopic}] ${promptText}`);
+      input.value = "";
+      appendChat("ai", "Sedang berpikir...");
+      const loadingMsg = document.getElementById("chat-box").lastChild;
+
+      const endpoint = provider === "openrouter"
+        ? "https://openrouter.ai/api/v1/chat/completions"
+        : "https://api.groq.com/openai/v1/chat/completions";
+
+      const systemPrompt = tutorMode
+        ? `Kamu adalah AI Tutor SNBT/UTBK untuk topik ${state.selectedAITopic}. Berikan bimbingan langkah demi langkah (pertanyaan pancingan & konsep dasar) dan JANGAN langsung memberikan jawaban akhir sebelum siswa mencoba langkah awalnya.`
+        : `Kamu adalah tutor SNBT/UTBK yang jelas, ringkas, dan akurat untuk topik ${state.selectedAITopic}.`;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: model || (provider === "openrouter" ? "meta-llama/llama-3.3-70b-instruct:free" : "llama-3.3-70b-versatile"),
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: promptText }
+            ]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.choices?.[0]?.message?.content || data?.error?.message || "Tidak ada respons dari model.";
+        loadingMsg.textContent = reply;
+      } catch (err) {
+        loadingMsg.textContent = "Gagal menghubungi API: " + err.message;
+      }
+    }
+
+    function addStudySession() {
+      const time = document.getElementById("sess-time").value || "19:00";
+      const subtes = document.getElementById("sess-subtes").value;
+      const title = document.getElementById("sess-title").value.trim() || "Sesi Belajar";
+      state.sessions.push({ time, subtes, title, done: false });
+      document.getElementById("sess-title").value = "";
+      saveState();
+    }
+
+    function toggleSession(idx) {
+      state.sessions[idx].done = !state.sessions[idx].done;
+      saveState();
+    }
+
+    function addDailyTarget() {
+      const text = document.getElementById("target-text").value.trim();
+      if (!text) return;
+      const subtes = document.getElementById("target-subtes").value;
+      const repeat = document.getElementById("target-repeat").value;
+      state.targets.push({ text, subtes, repeat, done: false });
+      document.getElementById("target-text").value = "";
+      saveState();
+    }
+
+    function toggleTarget(idx) {
+      state.targets[idx].done = !state.targets[idx].done;
+      saveState();
+    }
+
+    function addUpcomingTryout() {
+      const name = document.getElementById("sched-to-name").value.trim();
+      const date = document.getElementById("sched-to-date").value;
+      if (!name || !date) return;
+      state.upcomingTryouts.push({ name, date });
+      document.getElementById("sched-to-name").value = "";
+      saveState();
+    }
+
+    function saveSettings() {
+      state.utbkDate = document.getElementById("utbk-date").value;
+      state.targetScore = parseFloat(document.getElementById("target-score").value) || 720;
+      saveState();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "backup-utbk-tracker.json";
+      a.click();
+    }
+
+    function renderAll() {
+      renderChipsAndSelects();
+      document.getElementById("today-label").textContent = new Date().toLocaleDateString("id-ID", {
+        weekday: "long", day: "numeric", month: "short", year: "numeric"
+      });
+      document.getElementById("utbk-date").value = state.utbkDate;
+      document.getElementById("target-score").value = state.targetScore;
+      document.getElementById("ai-provider").value = state.aiConfig.provider || "groq";
+      document.getElementById("ai-key").value = state.aiConfig.apiKey || "";
+      document.getElementById("ai-model").value = state.aiConfig.model || "";
+
+      const diffDays = Math.ceil((new Date(state.utbkDate) - new Date()) / (1000 * 60 * 60 * 24));
+      document.getElementById("countdown-days").textContent = isNaN(diffDays) ? "-" : `${Math.max(0, diffDays)} Hari`;
+      document.getElementById("streak-days").textContent = `${state.studyDates.length} Hari`;
+
+      const totalSec = Object.values(state.secondsBySubtes).reduce((a, b) => a + b, 0);
+      document.getElementById("total-hours").textContent = `${Math.floor(totalSec / 3600)}j ${Math.floor((totalSec % 3600) / 60)}m`;
+
+      if (totalSec > 0) {
+        document.getElementById("subtes-summary").innerHTML = SUBTES.map(s => {
+          const sec = state.secondsBySubtes[s] || 0;
+          const pct = ((sec / totalSec) * 100).toFixed(0);
+          return `<div><b>${s}</b>: ${Math.floor(sec / 60)} menit (${pct}%)</div>`;
+        }).join("");
+      }
+
+      // Targets on Insights
+      const doneCount = state.targets.filter(t => t.done).length;
+      document.getElementById("home-targets").innerHTML = state.targets.length
+        ? `<div style="margin-bottom:6px;">Selesai: <b>${doneCount} dari ${state.targets.length}</b></div>` +
+          state.targets.map((t, i) => `
+            <div class="item-card">
+              <span class="${t.done ? "done-text" : ""}"><b>[${t.subtes}]</b> ${t.text}</span>
+              <button class="chip" onclick="toggleTarget(${i})">${t.done ? "Selesai" : "Tandai"}</button>
+            </div>
+          `).join("")
+        : "Belum ada target hari ini.";
+
+      // Tryouts
+      const list = document.getElementById("to-list");
+      list.innerHTML = "";
+      state.tryouts.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = `${t.name}: ${t.score} (${t.date})`;
+        list.appendChild(li);
+      });
+
+      if (state.tryouts.length > 0) {
+        const last = state.tryouts[state.tryouts.length - 1].score;
+        const avg = (state.tryouts.reduce((a, b) => a + b.score, 0) / state.tryouts.length).toFixed(1);
+        const gap = (state.targetScore - last).toFixed(1);
+        document.getElementById("to-eval").innerHTML =
+          `Skor terakhir: <b>${last}</b> | Rata-rata: <b>${avg}</b> | Selisih ke target (${state.targetScore}): <b>${gap > 0 ? "-" + gap : "+" + Math.abs(gap)}</b>`;
+      }
+
+      // Flashcard
+      const c = state.cards[state.cardIndex];
+      document.getElementById("fc-progress").textContent = `Kartu ${state.cardIndex + 1} / ${state.cards.length} (Interval: ${c.interval}h)`;
+      document.getElementById("fc-front").textContent = c.front;
+      document.getElementById("fc-back").textContent = c.back;
+
+      // Schedule: Sessions
+      document.getElementById("study-session-list").innerHTML = state.sessions.map((s, i) => `
+        <div class="item-card">
+          <div>
+            <span class="badge">${s.time} · ${s.subtes}</span>
+            <div class="${s.done ? "done-text" : ""}" style="font-weight:600; margin-top:4px;">${s.title}</div>
+          </div>
+          <button class="chip" onclick="toggleSession(${i})">${s.done ? "Selesai" : "Mulai/Tandai"}</button>
+        </div>
+      `).join("");
+      // Schedule: Targets
+      document.getElementById("daily-target-list").innerHTML = state.targets.map((t, i) => `
+        <div class="item-card">
+          <div>
+            <span class="badge">${t.subtes} · ${t.repeat}</span>
+            <div class="${t.done ? "done-text" : ""}" style="font-weight:600; margin-top:4px;">${t.text}</div>
+          </div>
+          <button class="chip" onclick="toggleTarget(${i})">${t.done ? "Selesai" : "Selesai?"}</button>
+        </div>
+      `).join("");
+
+      // Schedule: Upcoming Tryouts
+      document.getElementById("upcoming-to-list").innerHTML = state.upcomingTryouts.length
+        ? state.upcomingTryouts.map(to => {
+            const daysLeft = Math.ceil((new Date(to.date) - new Date()) / (1000 * 60 * 60 * 24));
+            return `
+              <div class="item-card">
+                <div>
+                  <div style="font-weight:700;">${to.name}</div>
+                  <div class="muted">${to.date}</div>
+                </div>
+                <span class="badge">${isNaN(daysLeft) ? "-" : (daysLeft >= 0 ? `H-${daysLeft}` : "Lewat")}</span>
+              </div>
+            `;
+          }).join("")
+        : `<div class="muted">Belum ada jadwal tryout mendatang.</div>`;
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    renderAll();
+  </script>
+</body>
+</html>
